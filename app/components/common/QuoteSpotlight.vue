@@ -5,7 +5,7 @@
     <header class="spotlight-head">
       <span class="spotlight-label">
         <UIcon :name="isRandom ? 'i-mdi-shuffle-variant' : 'i-mdi-weather-night'" class="label-icon" />
-        {{ isRandom ? 'Random pick' : 'Quote of the day' }}
+        {{ label ?? (isRandom ? 'Random pick' : 'Quote of the day') }}
       </span>
       <button class="shuffle-btn" title="Show another quote" @click="emit('shuffle')">
         <UIcon name="i-mdi-refresh" class="shuffle-icon" />
@@ -54,6 +54,8 @@ import type { IQuote } from '~/types/models'
 const props = defineProps<{
   quote?: IQuote
   isRandom?: boolean
+  /** Overrides the default "Quote of the day" / "Random pick" label. */
+  label?: string
 }>()
 
 const emit = defineEmits<{

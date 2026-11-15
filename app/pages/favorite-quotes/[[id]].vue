@@ -39,6 +39,7 @@
       <QuoteSpotlight
         :quote="spotlightQuote"
         :is-random="spotlightIsRandom"
+        :label="linkedQuote ? 'Shared quote' : undefined"
         @shuffle="shuffleSpotlight"
         @open="openQuote"
         @select-voice="selectVoice"
@@ -168,24 +169,6 @@ definePageMeta({
   scrollToTop: false,
 })
 
-useHead({
-  title: 'Favorite Quotes — Ilhan Kalač',
-  link: [{ rel: 'canonical', href: 'https://ilhan.io/favorite-quotes' }],
-})
-
-useSeoMeta({
-  description: 'A collection of favorite quotes curated by Ilhan Kalač, arranged by emotional impact.',
-  ogType: 'website',
-  ogTitle: 'Favorite Quotes — Ilhan Kalač',
-  ogDescription: 'A collection of favorite quotes curated by Ilhan Kalač, arranged by emotional impact.',
-  ogImage: 'https://ilhan.io/og-image.jpg',
-  ogUrl: 'https://ilhan.io/favorite-quotes',
-  twitterCard: 'summary_large_image',
-  twitterTitle: 'Favorite Quotes — Ilhan Kalač',
-  twitterDescription: 'A collection of favorite quotes curated by Ilhan Kalač, arranged by emotional impact.',
-  twitterImage: 'https://ilhan.io/og-image.jpg',
-})
-
 type LensId = 'all' | 'thinkers' | 'screen' | 'anonymous'
 
 const BATCH_SIZE = 24
@@ -196,9 +179,55 @@ const { stripHtml, isScreenSource, authorName } = useQuotes()
 const route = useRoute()
 const router = useRouter()
 
-const allQuotes = ref<IQuote[]>([])
-const isDataLoaded = ref(false)
+// Fetched at build time so the quotes are in the HTML; the live listener below keeps them fresh.
+const { data: initialQuotes } = await useFetch<IQuote[]>('/api/quotes', { default: () => [] })
+
+const allQuotes = ref<IQuote[]>(Array.isArray(initialQuotes.value) ? initialQuotes.value : [])
+const isDataLoaded = ref(allQuotes.value.length > 0)
 const loadError = ref('')
+
+const routeId = computed(() => (Array.isArray(route.params.id) ? route.params.id[0] : route.params.id) || '')
+
+/* ---------- SEO ---------- */
+
+const SITE = 'https://ilhan.io'
+const LIST_DESCRIPTION = 'A collection of favorite quotes curated by Ilhan Kalač, arranged by emotional impact.'
+
+const headQuote = computed(() => allQuotes.value.find(quote => quote.key === routeId.value))
+
+const truncate = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text)
+
+const seo = computed(() => {
+  const quote = headQuote.value
+  if (!quote) {
+    return { title: 'Favorite Quotes — Ilhan Kalač', description: LIST_DESCRIPTION, url: `${SITE}/favorite-quotes` }
+  }
+  const text = stripHtml(quote.text)
+  const author = (quote.author || '').trim() ? authorName(quote.author) : ''
+  return {
+    title: `“${truncate(text, 60)}”${author ? ` — ${author}` : ''} | Ilhan Kalač`,
+    description: truncate(`“${text}”${author ? ` — ${author}` : ''}`, 160),
+    url: `${SITE}/favorite-quotes/${quote.key}`,
+  }
+})
+
+useHead({
+  title: () => seo.value.title,
+  link: [{ rel: 'canonical', href: () => seo.value.url }],
+})
+
+useSeoMeta({
+  description: () => seo.value.description,
+  ogType: () => (headQuote.value ? 'article' : 'website'),
+  ogTitle: () => seo.value.title,
+  ogDescription: () => seo.value.description,
+  ogImage: `${SITE}/og-image.jpg`,
+  ogUrl: () => seo.value.url,
+  twitterCard: 'summary_large_image',
+  twitterTitle: () => seo.value.title,
+  twitterDescription: () => seo.value.description,
+  twitterImage: `${SITE}/og-image.jpg`,
+})
 
 const search = ref('')
 const activeVoice = ref<string | null>(null)
@@ -244,8 +273,8 @@ const loadQuotes = () => {
   }, (error: Error) => {
     console.error('Error fetching favorite quotes from Firebase:', error)
     isDataLoaded.value = true
-    loadError.value = 'Quotes are unavailable right now.'
-    allQuotes.value = []
+    // Keep the build-time quotes on screen; only report an error when there is nothing to show.
+    if (!allQuotes.value.length) loadError.value = 'Quotes are unavailable right now.'
   })
 }
 
@@ -356,7 +385,11 @@ const pickQuoteOfTheDay = () => {
   spotlightIsRandom.value = false
 }
 
+/** A shared quote link features that quote, so it is in the page's HTML and above the fold. */
+const linkedQuote = ref(headQuote.value)
+
 const shuffleSpotlight = () => {
+  linkedQuote.value = undefined
   if (spotlightPool.value.length < 2) return
   let next = spotlightIndex.value
   while (next === spotlightIndex.value) {
@@ -366,7 +399,7 @@ const shuffleSpotlight = () => {
   spotlightIsRandom.value = true
 }
 
-const spotlightQuote = computed(() => spotlightPool.value[spotlightIndex.value])
+const spotlightQuote = computed(() => linkedQuote.value ?? spotlightPool.value[spotlightIndex.value])
 
 const openQuote = (quote?: IQuote) => {
   if (!quote) return

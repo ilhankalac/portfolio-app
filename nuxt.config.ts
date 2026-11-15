@@ -14,6 +14,16 @@ export default defineNuxtConfig({
     },
   },
 
+  hooks: {
+    // Every quote gets its own prerendered page; the list only links to them through a modal.
+    async 'prerender:routes'({ routes }) {
+      const databaseUrl = process.env.NUXT_PUBLIC_FIREBASE_DATABASE_URL
+      if (!databaseUrl) return
+      const quotes = await fetch(`${databaseUrl}/blog/favorite-quotes.json?shallow=true`).then(res => res.json())
+      for (const key of Object.keys(quotes ?? {})) routes.add(`/favorite-quotes/${key}`)
+    },
+  },
+
   experimental: {},
 
   app: {
