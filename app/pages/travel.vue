@@ -5,42 +5,26 @@
       <span class="list-label">Travel</span>
       <h1 class="list-title">Places I've Been</h1>
       <p class="list-subtitle">
-        From the Balkans to Tokyo, mapped from the photos I took along the way.
+        {{ countries.length }} countries, {{ totalCities }} cities, {{ continents.length }} continents.
       </p>
-
-      <div class="stat-strip">
-        <span class="stat"><b>{{ countries.length }}</b> countries</span>
-        <span class="stat-dot">·</span>
-        <span class="stat"><b>{{ totalCities }}</b> cities</span>
-        <span class="stat-dot">·</span>
-        <span class="stat"><b>{{ continents.length }}</b> continents</span>
-      </div>
     </div>
 
     <ul class="list">
-      <li v-for="country in countries" :key="country.code" class="row">
-        <button
-          v-if="country.photos"
-          type="button"
-          class="cover"
-          :aria-label="`Open ${country.name} photos`"
-          @click="openGallery(country)"
+      <li v-for="(country, i) in countries" :key="country.code">
+        <component
+          :is="country.photos ? 'button' : 'div'"
+          :type="country.photos ? 'button' : undefined"
+          class="row"
+          @click="country.photos && openGallery(country)"
         >
-          <img :src="coverUrl(country)!" alt="" loading="lazy">
-        </button>
-        <div v-else class="cover cover--empty" aria-hidden="true">
-          <span>{{ country.code }}</span>
-        </div>
-
-        <div class="info">
-          <h2 class="name">{{ country.name }}</h2>
-          <p class="cities">{{ country.cities.join(' · ') }}</p>
-        </div>
-
-        <div class="meta">
-          <span>{{ country.since }}</span>
+          <!-- The year is only shown where it changes -->
+          <span class="year" :class="{ repeat: countries[i - 1]?.since === country.since }">{{ country.since }}</span>
+          <span class="info">
+            <span class="name">{{ country.name }}</span>
+            <span class="cities">{{ country.cities.join(', ') }}</span>
+          </span>
           <span v-if="country.photos" class="photos">{{ country.photos }} {{ country.photos === 1 ? 'photo' : 'photos' }}</span>
-        </div>
+        </component>
       </li>
     </ul>
 
@@ -71,22 +55,8 @@
           </div>
 
           <div class="caption">
-            <span><b>{{ active.name }}</b> · {{ active.cities.join(' · ') }}</span>
+            <span><b>{{ active.name }}</b> · {{ active.cities.join(', ') }}</span>
             <span class="count">{{ index + 1 }} / {{ photos.length }}</span>
-          </div>
-
-          <div v-if="photos.length > 1" class="thumbs">
-            <button
-              v-for="(src, i) in photos"
-              :key="src"
-              type="button"
-              class="thumb"
-              :class="{ active: i === index }"
-              :aria-label="`Show photo ${i + 1}`"
-              @click="index = i"
-            >
-              <img :src="src" alt="" loading="lazy">
-            </button>
           </div>
         </div>
       </template>
@@ -95,7 +65,7 @@
 </template>
 
 <script lang="ts" setup>
-import { countries, continents, coverUrl, photoUrls, type Country } from '~/data/travel'
+import { countries, continents, photoUrls, type Country } from '~/data/travel'
 
 definePageMeta({ layout: 'blog' })
 
@@ -182,28 +152,8 @@ onMounted(() => {
   max-width: 34rem;
 }
 
-.stat-strip {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.85rem;
-  font-family: var(--site-display);
-  font-size: 0.78rem;
-  color: rgb(var(--site-ink-rgb) / 0.35);
-
-  b {
-    font-weight: 600;
-    color: rgb(var(--site-ink-rgb) / 0.7);
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-.stat-dot {
-  color: rgb(var(--site-ink-rgb) / 0.18);
-}
-
 .list {
-  margin: 0.5rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   max-width: 44rem;
@@ -211,53 +161,45 @@ onMounted(() => {
 
 .row {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 1rem;
-  padding: 0.85rem 0;
-  border-bottom: 1px solid var(--site-border);
+  width: 100%;
+  padding: 0.6rem 0;
+  border: none;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
 
-  &:last-child {
-    border-bottom: none;
+button.row {
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    .name { color: var(--site-accent); }
+    .photos { opacity: 1; }
   }
 }
 
-.cover {
+.year,
+.photos {
   flex-shrink: 0;
-  width: 3.5rem;
-  aspect-ratio: 1;
-  padding: 0;
-  border: none;
-  border-radius: 0.6rem;
-  overflow: hidden;
-  background: var(--site-surface-2);
-  cursor: zoom-in;
+  font-family: var(--site-mono);
+  font-size: 0.75rem;
+  color: var(--site-muted);
+  white-space: nowrap;
+}
 
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0.85;
-    transition: opacity 0.25s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  }
+.year {
+  width: 3rem;
 
-  &:hover img,
-  &:focus-visible img {
-    opacity: 1;
-    transform: scale(1.06);
-  }
+  /* Hidden from sight only, so every row still reads its year aloud */
+  &.repeat { opacity: 0; }
+}
 
-  &--empty {
-    display: grid;
-    place-items: center;
-    cursor: default;
-
-    span {
-      font-family: var(--site-mono);
-      font-size: 0.75rem;
-      letter-spacing: 0.1em;
-      color: rgb(var(--site-ink-rgb) / 0.3);
-    }
-  }
+.photos {
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
 }
 
 .info {
@@ -266,35 +208,17 @@ onMounted(() => {
 }
 
 .name {
-  margin: 0;
+  margin-right: 0.75rem;
   font-family: var(--site-display);
-  font-size: 0.98rem;
   font-weight: 600;
   letter-spacing: -0.01em;
+  transition: color 0.2s ease;
 }
 
 .cities {
-  margin: 0.1rem 0 0;
-  font-size: 0.85rem;
-  line-height: 1.5;
+  font-size: 0.875rem;
+  line-height: 1.6;
   color: var(--site-muted);
-}
-
-.meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.15rem;
-  flex-shrink: 0;
-  font-family: var(--site-mono);
-  font-size: 0.7rem;
-  color: var(--site-faint);
-  white-space: nowrap;
-}
-
-.photos {
-  font-size: 0.65rem;
-  opacity: 0.8;
 }
 
 /* Gallery */
@@ -385,39 +309,7 @@ onMounted(() => {
   white-space: nowrap;
 }
 
-.thumbs {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.thumb {
-  width: 5.5rem;
-  aspect-ratio: 3 / 2;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 0.5rem;
-  overflow: hidden;
-  opacity: 0.55;
-  cursor: pointer;
-  transition: opacity 0.2s ease, border-color 0.2s ease;
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  &:hover { opacity: 0.85; }
-
-  &.active {
-    opacity: 1;
-    border-color: var(--site-accent);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .photo { animation: none; }
-  .cover:hover img,
-  .cover:focus-visible img { transform: none; }
 }
 </style>
