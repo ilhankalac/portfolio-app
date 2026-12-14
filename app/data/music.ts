@@ -36,7 +36,7 @@ export const topSongs: Song[] = [
 export const genres: Genre[] = [
   {
     id: 'film',
-    label: 'Filmska muzika',
+    label: 'Film scores',
     icon: 'i-mdi-movie-open-outline',
     songs: [
       { title: 'Bullitt', artist: 'Lalo Schifrin', note: 'Bullitt', cover: '/images/music/lalo-schifrin-bullitt.webp', link: 'https://www.youtube.com/results?search_query=Lalo+Schifrin+Bullitt' },
@@ -48,7 +48,7 @@ export const genres: Genre[] = [
   },
   {
     id: 'electronic',
-    label: 'Elektronska',
+    label: 'Electronic',
     icon: 'i-mdi-waveform',
     songs: [
       { title: 'Beyond', artist: 'Daft Punk', note: 'Random Access Memories', cover: '/images/music/daft-punk-random-access-memories.webp', link: 'https://www.youtube.com/results?search_query=Daft+Punk+Beyond' },

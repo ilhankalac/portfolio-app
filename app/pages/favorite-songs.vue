@@ -46,7 +46,7 @@
         :class="{ 'lens-pill--active': activeGenre === 'all' }"
         @click="activeGenre = 'all'"
       >
-        Sve
+        All
         <span class="lens-count">{{ totalSongs }}</span>
       </button>
       <button

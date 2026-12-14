@@ -93,11 +93,11 @@ const topFilms = favoriteFilms.slice(0, 10)
 const seriesCount = favoriteFilms.filter(film => film.isSeries).length
 
 const lenses: { id: Lens, label: string, icon: string, count?: number }[] = [
-  { id: 'all', label: 'Sve', icon: 'i-mdi-format-list-numbered', count: favoriteFilms.length },
-  { id: 'films', label: 'Filmovi', icon: 'i-mdi-movie-open-outline', count: favoriteFilms.length - seriesCount },
-  { id: 'series', label: 'Serije', icon: 'i-mdi-television-classic', count: seriesCount },
-  { id: 'decade', label: 'Po deceniji', icon: 'i-mdi-calendar-range' },
-  { id: 'director', label: 'Po režiseru', icon: 'i-mdi-account-outline' },
+  { id: 'all', label: 'All', icon: 'i-mdi-format-list-numbered', count: favoriteFilms.length },
+  { id: 'films', label: 'Films', icon: 'i-mdi-movie-open-outline', count: favoriteFilms.length - seriesCount },
+  { id: 'series', label: 'Series', icon: 'i-mdi-television-classic', count: seriesCount },
+  { id: 'decade', label: 'By decade', icon: 'i-mdi-calendar-range' },
+  { id: 'director', label: 'By director', icon: 'i-mdi-account-outline' },
 ]
 
 const groupBy = (keyOf: (film: FavoriteFilm) => string[]) => {
