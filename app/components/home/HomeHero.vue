@@ -13,7 +13,7 @@
 
       <h1 class="title">
         Hi, I'm <span class="accent">Ilhan.</span><br>
-        I build <span class="orb" aria-hidden="true" /> web apps<br>
+        I build web apps<br>
         that scale and last.
       </h1>
 
@@ -106,24 +106,6 @@ const copyEmail = async () => {
   color: var(--site-accent);
 }
 
-/* The small metallic sphere that sits inside the headline. */
-.orb {
-  display: inline-block;
-  width: 0.62em;
-  height: 0.62em;
-  margin: 0 0.08em;
-  vertical-align: 0.02em;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, var(--site-text) 0%, #a89d8b 22%, #3d3933 58%, #121211 100%);
-  box-shadow: 0 0 24px rgb(var(--site-accent-rgb) / 0.25);
-  animation: orbFloat 6s ease-in-out infinite;
-}
-
-@keyframes orbFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-0.06em); }
-}
-
 .intro {
   max-width: 36rem;
   margin: 1.75rem auto 0;
@@ -175,9 +157,5 @@ const copyEmail = async () => {
   @media (max-width: 768px) {
     transform: translate(-50%, 96%);
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .orb { animation: none; }
 }
 </style>
