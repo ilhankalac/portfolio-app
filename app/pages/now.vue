@@ -346,7 +346,6 @@ const statusLabel = (s: WorkStatus) => {
   line-height: 1.7;
   color: rgb(var(--site-ink-rgb) / 0.7);
   margin: 0;
-  max-width: 42rem;
 }
 
 /* Reading list */
