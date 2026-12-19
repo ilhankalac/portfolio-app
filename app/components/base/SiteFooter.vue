@@ -16,6 +16,7 @@
       <NuxtLink to="/#about">About</NuxtLink>
       <NuxtLink to="/blogs">Blog</NuxtLink>
       <NuxtLink to="/list-of-seen-films">Films</NuxtLink>
+      <NuxtLink to="/books">Books</NuxtLink>
       <NuxtLink to="/favorite-quotes">Quotes</NuxtLink>
       <NuxtLink to="/favorite-songs">Songs</NuxtLink>
       <NuxtLink to="/travel">Travel</NuxtLink>

@@ -39,6 +39,13 @@ const items = [
     cta: 'Browse films',
   },
   {
+    to: '/books',
+    icon: 'i-mdi-book-open-page-variant-outline',
+    title: 'Books',
+    text: 'Every book I have finished since 2017, from Dostoevsky to Selimović.',
+    cta: 'See books',
+  },
+  {
     to: '/favorite-quotes',
     icon: 'i-mdi-format-quote-close',
     title: 'Quotes',
@@ -65,7 +72,7 @@ const items = [
 <style scoped lang="scss">
 .grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
   margin-top: 3.5rem;
 
