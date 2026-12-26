@@ -141,14 +141,15 @@ watch(trimmed, (text) => {
 })
 
 // The search lives in the hash, so a result can be shared without the query reaching the server.
+// The router hands the hash over decoded, so the query comes last and may contain "&" or "#".
 onMounted(() => {
-  const shared = new URLSearchParams(route.hash.slice(1))
-  if (shared.get('in') === 'beyond') scope.value = 'beyond'
-  query.value = shared.get('q') ?? ''
+  const [, beyond, text] = route.hash.match(/^#(in=beyond&)?q=(.*)$/s) ?? []
+  if (beyond) scope.value = 'beyond'
+  query.value = text ?? ''
 
   watch([trimmed, scope], ([q, area]) => {
-    const params = new URLSearchParams({ ...(q && { q }), ...(area === 'beyond' && { in: area }) }).toString()
-    history.replaceState(history.state, '', `${route.path}${params ? `#${params}` : ''}`)
+    const hash = q && `#${area === 'beyond' ? 'in=beyond&' : ''}q=${encodeURIComponent(q)}`
+    history.replaceState(history.state, '', `${route.path}${hash}`)
   })
 })
 </script>

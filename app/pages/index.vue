@@ -3,6 +3,7 @@
     <SiteNav />
     <main>
       <HomeHero />
+      <HomeAsk />
       <!-- Work first (claim, proof, what others say, side work), then the person. -->
       <HomeStrengths :skills="skills ?? []" />
       <HomeExperience :experiences="experiences ?? []" />
@@ -19,6 +20,7 @@
 <script setup lang="ts">
 import SiteNav from '~/components/base/SiteNav.vue'
 import HomeHero from '~/components/home/HomeHero.vue'
+import HomeAsk from '~/components/home/HomeAsk.vue'
 import HomeStrengths from '~/components/home/HomeStrengths.vue'
 import HomeProjects from '~/components/home/HomeProjects.vue'
 import HomeStory from '~/components/home/HomeStory.vue'
