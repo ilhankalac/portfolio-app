@@ -10,7 +10,9 @@ const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"'
 
 const toText = (html = '') =>
   html
-    .replace(/<[^>]*>/g, ' ')
+    // Bold can start in the middle of a word, so only block tags leave a space behind.
+    .replace(/<\/?(?:p|div|li|ul|ol|br|h[1-6]|blockquote)\b[^>]*>/gi, ' ')
+    .replace(/<[^>]*>/g, '')
     .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
     .replace(/&([a-z]+);/gi, (match, name) => ENTITIES[name.toLowerCase()] ?? match)
     .replace(/\s+/g, ' ')
