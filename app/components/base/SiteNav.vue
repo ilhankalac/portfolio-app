@@ -20,10 +20,6 @@
     <div class="right">
       <span class="status">[ Open to remote ]</span>
 
-      <NuxtLink to="/search" class="round theme-toggle" aria-label="Search" title="Search">
-        <UIcon name="i-mdi-magnify" />
-      </NuxtLink>
-
       <button
         class="round theme-toggle"
         type="button"
