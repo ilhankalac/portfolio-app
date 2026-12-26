@@ -12,6 +12,7 @@
     "merge-films": "node scripts/merge-film-data.js"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "@iconify-json/mdi": "^1.2.0",
     "@nuxt/content": "^3.13.0",
     "@nuxt/ui": "^3.0.0",

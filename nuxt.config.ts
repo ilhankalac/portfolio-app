@@ -8,9 +8,11 @@ export default defineNuxtConfig({
 
   nitro: {
     preset: 'static',
+    // The search index also reads the CV.
+    serverAssets: [{ baseName: 'cv', dir: '../cv' }],
     prerender: {
       crawlLinks: true,
-      routes: ['/favorite-quotes', '/list-of-seen-films', '/travel', '/books', '/rss.xml'],
+      routes: ['/favorite-quotes', '/list-of-seen-films', '/travel', '/books', '/rss.xml', '/search', '/search/how-it-works', '/search-index.json'],
     },
   },
 

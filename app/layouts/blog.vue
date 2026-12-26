@@ -42,6 +42,7 @@ import SiteFooter from '~/components/base/SiteFooter.vue'
 const route = useRoute()
 
 const sections = [
+  { label: 'Search', path: '/search', icon: 'i-mdi-magnify', description: 'Ask about my work' },
   { label: 'Blog', path: '/blogs', icon: 'i-mdi-post-outline', description: 'Thoughts & knowledge' },
   { label: 'Films', path: '/list-of-seen-films', icon: 'i-mdi-filmstrip', description: 'Every film I’ve seen' },
   { label: 'Books', path: '/books', icon: 'i-mdi-book-open-page-variant-outline', description: 'Every book I’ve read' },

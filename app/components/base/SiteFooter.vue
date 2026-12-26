@@ -14,6 +14,7 @@
       <NuxtLink to="/#experience">Experience</NuxtLink>
       <NuxtLink to="/#projects">Projects</NuxtLink>
       <NuxtLink to="/#about">About</NuxtLink>
+      <NuxtLink to="/search">Search</NuxtLink>
       <NuxtLink to="/blogs">Blog</NuxtLink>
       <NuxtLink to="/list-of-seen-films">Films</NuxtLink>
       <NuxtLink to="/books">Books</NuxtLink>
