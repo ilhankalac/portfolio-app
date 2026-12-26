@@ -4,7 +4,7 @@
       <h2 class="site-heading">Experience</h2>
 
       <ol class="timeline">
-        <li v-for="job in jobs" :key="job.title" class="row">
+        <li v-for="job in jobs" :id="`experience-${slugify(job.title)}`" :key="job.title" class="row">
           <div class="side">
             <span class="date">{{ job.date }}</span>
             <a
@@ -167,6 +167,7 @@ const toggle = (title?: string) => {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 3rem minmax(0, 2fr);
   padding: 3rem 0;
+  scroll-margin-top: 4rem;
   border-top: 1px solid var(--site-border);
 
   &:last-child {

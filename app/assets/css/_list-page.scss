@@ -1,0 +1,29 @@
+/* Page heading shared by the search pages; matches the other Explore pages. */
+.list-label {
+  display: block;
+  font-family: var(--site-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--site-accent);
+  margin-bottom: 0.4rem;
+}
+
+.list-title {
+  font-family: var(--site-display);
+  font-size: clamp(2.2rem, 4.5vw, 3.25rem);
+  font-weight: 600;
+  color: rgb(var(--site-ink-rgb) / 0.95);
+  margin: 0;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.list-subtitle {
+  font-size: 1rem;
+  color: var(--site-muted);
+  margin: 0.75rem 0 0;
+  line-height: 1.6;
+  max-width: 38rem;
+}

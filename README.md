@@ -53,6 +53,18 @@ NUXT_PUBLIC_FIREBASE_MEASUREMENT_ID=...
 NUXT_PUBLIC_FIREBASE_DATABASE_URL=...
 ```
 
+## Search
+
+`/search` ranks the site's content by meaning, entirely in the browser. During `nuxt generate`,
+`server/utils/search-index.ts` embeds the content with all-MiniLM-L6-v2 into `/search-index.json`;
+the browser runs the same model with Transformers.js to embed the visitor's query.
+
+- The first build downloads the model (23 MB) from Hugging Face and caches it in `node_modules`.
+- New kinds of content are added in `server/utils/search-content.ts`.
+- `app/data/searchQuestions.ts` holds the test questions; each build publishes their results on
+  `/search/how-it-works`.
+- The ONNX runtime loads from jsDelivr, so `firebase.json` skips the copy that Vite emits.
+
 ## Scripts
 
 | Command | Description |
