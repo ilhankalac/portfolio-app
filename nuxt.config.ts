@@ -63,6 +63,15 @@ export default defineNuxtConfig({
     '@nuxtjs/sitemap',
   ],
 
+  content: {
+    build: {
+      markdown: {
+        // Code blocks have a dark background in both site themes.
+        highlight: { theme: 'github-dark' },
+      },
+    },
+  },
+
   css: [
     '~/assets/css/main.css',
     '~/assets/css/theme.scss',

@@ -497,7 +497,16 @@ const copyLink = async () => {
   line-height: 1.75;
   font-size: 1rem;
   word-wrap: break-word;
-  overflow-x: hidden;
+  /* clip, not hidden: hidden makes this a scroll container and breaks scroll-margin on headings. */
+  overflow-x: clip;
+}
+
+.blog-content :deep(:is(h1, h2, h3, h4)) {
+  scroll-margin-top: 7rem;
+
+  @media (max-width: 768px) {
+    scroll-margin-top: 9rem;
+  }
 }
 
 .blog-content :deep(h1) {
@@ -514,17 +523,21 @@ const copyLink = async () => {
   font-size: 1.5em;
   font-weight: 600;
   color: rgb(var(--site-ink-rgb) / 0.95);
-  margin-top: 1.4em;
+  margin-top: 2.25em;
   margin-bottom: 0.5em;
   line-height: 1.3;
   letter-spacing: -0.02em;
+}
+
+.blog-content :deep(hr + h2) {
+  margin-top: 0;
 }
 
 .blog-content :deep(h3) {
   font-size: 1.25em;
   font-weight: 600;
   color: rgb(var(--site-ink-rgb) / 0.9);
-  margin-top: 1.2em;
+  margin-top: 1.6em;
   margin-bottom: 0.4em;
   line-height: 1.35;
 }
@@ -544,7 +557,7 @@ const copyLink = async () => {
 
 .blog-content :deep(code) {
   background-color: rgb(var(--site-ink-rgb) / 0.08);
-  color: var(--site-accent);
+  color: rgb(var(--site-ink-rgb) / 0.9);
   padding: 2px 6px;
   border-radius: 4px;
   font-family: var(--site-mono);
@@ -638,6 +651,11 @@ const copyLink = async () => {
   text-decoration: none !important;
 }
 
+/* Nuxt Content wraps every heading in an anchor link, so the link colour must not apply there. */
+.blog-content :deep(:is(h1, h2, h3, h4) a:any-link) {
+  color: inherit !important;
+}
+
 .blog-content :deep(p a),
 .blog-content :deep(p a strong),
 .blog-content :deep(p strong a) {
@@ -647,11 +665,12 @@ const copyLink = async () => {
 }
 
 .blog-content :deep(blockquote) {
-  border-left: 4px solid var(--site-accent);
-  padding-left: 1em;
-  margin: 1em 0;
-  font-style: italic;
-  color: rgb(var(--site-ink-rgb) / 0.6);
+  background: rgb(var(--site-ink-rgb) / 0.04);
+  border: 1px solid rgb(var(--site-ink-rgb) / 0.08);
+  border-radius: 0.75rem;
+  padding: 0.5rem 1.25rem;
+  margin: 1.5em 0;
+  font-style: normal;
 }
 
 .blog-content :deep(hr) {
