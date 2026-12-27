@@ -32,7 +32,7 @@ const techLine = (technologies?: { name: string }[]) =>
 
 function experiencePassages(experiences: IExperience[]): SearchPassage[] {
   return experiences.flatMap((job) => {
-    const base = { scope: 'work' as const, kind: 'Experience', title: job.title ?? '', url: `/#experience-${slugify(job.title)}` }
+    const base = { scope: 'work' as const, kind: 'Experience', title: job.title ?? '', date: job.date, url: `/#experience-${slugify(job.title)}` }
     return [
       ...toBlocks(job.description).map(text => ({ ...base, context: job.position, text })),
       ...(job.projects ?? []).flatMap((project: any) =>

@@ -19,6 +19,8 @@ export interface SearchPassage {
   context?: string
   text: string
   url: string
+  /** Period of a job, e.g. "Feb 2021 - Jan 2026". */
+  date?: string
 }
 
 export interface SearchIndex {
@@ -128,6 +130,65 @@ export function searchPassages({ query, scope, passages, vectors, queryVector, l
       return count <= MAX_PER_TITLE
     })
     .slice(0, limit)
+}
+
+/** Words that say what kind of thing is asked for, not whose it is: "books by Dostoevsky". */
+const PERSON_QUERY_FILLER = new Set('book film movie read reading seen watched author director writer directed written wrote'.split(' '))
+
+const list = (items: string[]) => new Intl.ListFormat('en').format(items)
+
+/** "I read 12 books by …": what the site knows about the one author or director the query names. */
+function explainPerson(query: string, passages: SearchPassage[]): string | undefined {
+  const wanted = searchWords(query).filter(word => !PERSON_QUERY_FILLER.has(word))
+  if (!wanted.length) return
+  const isWanted = (name: string) => {
+    const words = searchWords(name)
+    return wanted.every(word => words.includes(word))
+  }
+  // A film's context is "Director, Director · 1975", a book's is its author.
+  const namesOf = (passage: SearchPassage) => (passage.context ?? '').replace(/ · \d{4}$/, '').split(', ')
+  const matches = passages.filter(({ kind }) => kind === 'Book' || kind === 'Film')
+    .flatMap(passage => namesOf(passage).filter(isWanted).map(name => ({ passage, name })))
+  const names = new Set(matches.map(({ name }) => name))
+  if (names.size !== 1) return
+  const [name] = names
+
+  const books = matches.map(({ passage }) => passage).filter(({ kind }) => kind === 'Book')
+  const films = matches.map(({ passage }) => passage).filter(({ kind }) => kind === 'Film')
+  // Volumes and rereadings are separate entries, but one book.
+  const titles = [...new Set(books.map(({ title }) => title.replace(/, Vol\. .*$/, '')))]
+  const years = books.flatMap(({ text }) => text.match(/Finished in (\d{4})/)?.[1] ?? []).sort()
+  const [first, last] = [years[0], years.at(-1)]
+  const when = !first ? '' : first === last ? ` in ${first}` : ` between ${first} and ${last}`
+
+  return [
+    titles.length && `I read ${titles.length === 1 ? titles[0] : `${titles.length} books`} by ${name}${when}.`,
+    films.length && `I have seen ${films.length === 1 ? films[0]!.title : `${films.length} films`} directed by ${name}.`,
+  ].filter(Boolean).join(' ')
+}
+
+/** "This comes up in my work at …": the jobs and side projects whose text has every word of the query. */
+function explainWork(query: string, passages: SearchPassage[]): string | undefined {
+  const scores = keywordScores(query, passages)
+  const exact = passages.filter((passage, i) => passage.scope === 'work' && scores[i]! > 0.999)
+  if (!exact.length) return 'Nothing here uses exactly these words. These are the closest in meaning.'
+  // The CV and the Now page name the company inside their title or context.
+  const mentions = exact.filter(({ kind }) => ['Experience', 'CV', 'Now'].includes(kind))
+    .map(({ title, context }) => `${title} ${context ?? ''}`)
+  const jobs = new Set(passages.filter(({ kind, title }) => kind === 'Experience' && title && mentions.some(text => text.includes(title)))
+    .map(({ title, date }) => (date ? `${title} (${date.replace(' - ', ' – ')})` : title)))
+  const projects = new Set(exact.filter(({ kind }) => kind === 'Side project').map(({ title }) => title))
+  const places = [
+    jobs.size && `in my work at ${list([...jobs].reverse())}`,
+    projects.size && `in my side project${projects.size > 1 ? 's' : ''} ${list([...projects])}`,
+  ].filter(Boolean)
+  return places.length ? `This comes up ${places.join(', and ')}.` : undefined
+}
+
+/** One sentence about the results, put together from the site's own data, so it cannot claim anything else. */
+export function explainSearch(query: string, scope: SearchScope, passages: SearchPassage[], hits: SearchHit[]): string | undefined {
+  if (scope === 'work' && hits.length) return explainWork(query, passages)
+  return explainPerson(query, passages)
 }
 
 export const slugify = (value = '') =>

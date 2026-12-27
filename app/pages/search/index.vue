@@ -66,6 +66,7 @@
     </p>
 
     <template v-else>
+      <p v-if="explanation" class="explanation">{{ explanation }}</p>
       <ol v-if="hits.length" class="results">
         <li v-for="{ passage } in hits" :key="`${passage.kind}:${passage.title}:${passage.text}`">
           <component
@@ -137,7 +138,7 @@ const trimmed = computed(() => query.value.trim())
 
 const otherScope = computed(() => scopes.find(option => option.id !== scope.value)!)
 
-const { hits, foundElsewhere, status, progress, duration, pending, indexFailed, loadIndex, loadModel } = useSiteSearch(query, scope)
+const { hits, explanation, foundElsewhere, status, progress, duration, pending, indexFailed, loadIndex, loadModel } = useSiteSearch(query, scope)
 
 // Nothing is downloaded until someone searches, and the model waits for a click when data saving is on.
 watch(trimmed, (text) => {
@@ -334,6 +335,13 @@ onMounted(() => {
   margin-top: 0.3rem;
   line-height: 1.6;
   color: rgb(var(--site-ink-rgb) / 0.8);
+}
+
+.explanation {
+  max-width: 44rem;
+  margin: 1.75rem 0 0;
+  font-size: 1.1rem;
+  line-height: 1.6;
 }
 
 .message {

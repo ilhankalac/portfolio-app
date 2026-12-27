@@ -87,6 +87,13 @@ export function useSiteSearch(query: Ref<string>, scope: Ref<SearchScope>) {
 
   const hits = computed<SearchHit[]>(previous => searchIn(scope.value, previous))
 
+  const explanation = computed(() => {
+    if (!index.value) return
+    // Explains the results on screen, not the query still being embedded.
+    const answered = status.value === 'ready' ? queryVector.value?.query : query.value.trim()
+    return answered && explainSearch(answered, scope.value, index.value.passages, hits.value)
+  })
+
   /** Whether the other scope has results that also share the query's words: by meaning alone, some film resembles almost anything. */
   const foundElsewhere = computed(() => {
     if (!index.value || hits.value.length) return false
@@ -104,5 +111,5 @@ export function useSiteSearch(query: Ref<string>, scope: Ref<SearchScope>) {
     worker?.terminate()
   })
 
-  return { hits, foundElsewhere, status, progress, duration, pending, indexFailed, loadIndex, loadModel }
+  return { hits, explanation, foundElsewhere, status, progress, duration, pending, indexFailed, loadIndex, loadModel }
 }
