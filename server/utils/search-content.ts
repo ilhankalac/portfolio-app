@@ -1,7 +1,7 @@
 import type { H3Event } from 'h3'
 import { ref, get } from 'firebase/database'
 import type { IColleagueInfo, IExperience, IFilm, IFreeProject, IQuote } from '~/types/models'
-import { bookAnchor, books } from '~/data/books'
+import { authorNotes, bookAnchor, books } from '~/data/books'
 import { genres, topSongs } from '~/data/music'
 import { goals, learning, reading, thinkingAbout, workingOn } from '~/data/now'
 import { countries } from '~/data/travel'
@@ -117,7 +117,7 @@ function culturePassages(): SearchPassage[] {
       kind: 'Book',
       title: book.title,
       context: book.author,
-      text: [book.original, book.finished && `Finished in ${book.finished.slice(0, 4)}`].filter(Boolean).join(' · '),
+      text: [book.original, book.author && authorNotes[book.author], book.finished && `Finished in ${book.finished.slice(0, 4)}`].filter(Boolean).join(' · '),
       url: `/books#${bookAnchor(book)}`,
     })),
     ...[...noted.values()].map(({ song, genre }) => ({

@@ -39,4 +39,12 @@ export const searchQuestions: SearchQuestion[] = [
   { question: 'French existentialism', scope: 'beyond', expected: { label: 'Camus or Sartre', kinds: ['Book'], match: /camus|sartre/i } },
   { question: 'trips to Asia', scope: 'beyond', expected: { label: 'Japan or Qatar', kinds: ['Travel'], match: /japan|qatar/i } },
   { question: 'French electronic music duo', scope: 'beyond', expected: { label: 'Daft Punk or Justice', kinds: ['Song'], match: /daft punk|justice/i } },
+  { question: 'Can he lead a project on his own?', scope: 'work', expected: { label: 'Sole frontend developer or team lead', kinds: job, match: /sole frontend|^.*\bLed\b/ } },
+  { question: 'Does he write tests?', scope: 'work', expected: { label: 'Unit and integration tests', kinds: job, match: /unit tests/i } },
+  { question: 'Is he comfortable presenting to clients?', scope: 'work', expected: { label: 'Presenting to clients', kinds: job, match: /clients|stakeholders/i } },
+  { question: 'keeping user accounts secure', scope: 'work', expected: { label: 'Authentication or identity work', kinds: job, match: /authenticat|identity|security/i } },
+  { question: 'turning designs into code', scope: 'work', expected: { label: 'Figma to frontend code', kinds: job, match: /figma/i } },
+  { question: 'German philosophy', scope: 'beyond', expected: { label: 'Nietzsche or Kant', kinds: ['Book'], match: /nietzsche|kant/i } },
+  { question: 'Yugoslav writers', scope: 'beyond', expected: { label: 'Andrić, Selimović, Kiš or Pekić', kinds: ['Book'], match: /andrić|selimović|kiš|pekić/i } },
+  { question: 'novels from Latin America', scope: 'beyond', expected: { label: 'García Márquez or Sabato', kinds: ['Book'], match: /márquez|sabato/i } },
 ]

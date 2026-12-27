@@ -40,8 +40,20 @@ async function buildSearchIndex(event: H3Event) {
 
   const indexFor = async (scope: SearchScope): Promise<SearchIndex> => {
     const own = passages.filter(passage => passage.scope === scope)
-    return { passages: own, vectors: encodeVectors(await embed(own.map(embeddingText))) }
+    const rows = await embed(own.map(embeddingText))
+    // A line with a plain-words meaning gets the vector halfway between the two.
+    const explained = own.flatMap((passage, row) => meaningOf(passage) ? [{ row, meaning: meaningOf(passage)! }] : [])
+    const meanings = await embed(explained.map(({ meaning }) => meaning))
+    explained.forEach(({ row }, i) => {
+      const sum = rows[row]!.map((value, j) => value + meanings[i]![j]!)
+      const length = Math.hypot(...sum)
+      rows[row] = sum.map(value => value / length)
+    })
+    return { passages: own, vectors: encodeVectors(rows) }
   }
+  const unused = unusedMeanings(passages)
+  if (unused.length) console.warn(`[search] No passage has these pieces from search-meanings.ts: ${unused.join(' | ')}`)
+
   const indexes = { work: await indexFor('work'), beyond: await indexFor('beyond') }
   const vectors = { work: decodeVectors(indexes.work.vectors), beyond: decodeVectors(indexes.beyond.vectors) }
 

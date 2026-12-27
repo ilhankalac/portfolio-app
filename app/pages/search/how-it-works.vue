@@ -19,6 +19,7 @@
       <p>
         When you search, the same model runs in your browser with Transformers.js and turns your question into numbers too.
         The passages with the closest numbers come first, with a small boost for exact words.
+        Where a line of my CV only names a tool, the model also reads a short note I wrote on what it means.
         That is how “speeding up slow builds” finds my move from Webpack to Vite.
       </p>
 
@@ -36,7 +37,8 @@
           Every build asks the search {{ evaluation.questions.length }} test questions. It passes when a right passage is in the top three.
           Searching by meaning passes <strong>{{ passed('semantic') }} of {{ evaluation.questions.length }}</strong>;
           matching words alone passes <strong>{{ passed('keyword') }}</strong>.
-          The questions were written for this site, so take this as a regression test rather than a benchmark.
+          The questions were written for this site, and I improved the search until the ones it missed passed,
+          so take this as a regression test rather than a benchmark.
         </p>
       </template>
     </div>

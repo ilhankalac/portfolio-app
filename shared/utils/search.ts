@@ -35,7 +35,7 @@ export interface SearchHit {
 }
 
 const STOP_WORDS = new Set(
-  ('a an and any are as at be been but by can could did do does ever for from had has have he her him his how i ilhan in into is it its '
+  ('a an and any are as at be been but by can could did do does ever for from had has have he her him his how i ilhan in into is it its know knows '
     + 'kalač kalac me my of on or our she so some something that the their them they this to was we were what when where which who why will '
     + 'with work worked working would you your about experience').split(' '),
 )
