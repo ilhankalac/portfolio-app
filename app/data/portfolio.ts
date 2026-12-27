@@ -92,7 +92,7 @@ export const experiences: IExperience[] = [
     location: 'Belgrade, Serbia',
     logoSrc: '/images/logos/galilei_logo.webp',
     position: 'Frontend Engineer',
-    title: 'Galilei',
+    title: 'Galilej',
     projects: [
       {
         description: '<p>Medijateka - Nototeka is an app designed for renting musical equipment. In this web app users can easily browse available instruments and notes, make rental reservations, and manage their rental history. It provides a convenient solution for musicians and musical schools to access the equipment they need for their performances and practice sessions.</p><p><br></p><h3>Key achievements:</h3><ul><li class="ql-indent-1">Led full-stack development using <strong>Angular 6</strong> and <strong>Firebase authentication</strong> for Medijateka - Nototeka\'s musical equipment rental platform.</li><li class="ql-indent-1">Enhanced user experience and security through Firebase integration.</li><li class="ql-indent-1">Gained valuable experience in remote collaboration and project management.</li><li class="ql-indent-1">Managed deployment of the app with <strong>GitHub Actions</strong> and <strong>YAML</strong> scripts, ensuring automated and reliable updates.</li></ul>',
