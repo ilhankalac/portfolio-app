@@ -82,6 +82,11 @@
           </component>
         </li>
       </ol>
+      <p v-else-if="!pending && foundElsewhere" class="message">
+        Nothing here matches that closely, but there are matches in
+        <button type="button" class="text-link" @click="scope = otherScope.id">{{ otherScope.label }}</button>.
+        You can also <NuxtLink to="/#contact" class="text-link">ask me directly</NuxtLink>.
+      </p>
       <p v-else-if="!pending" class="message">
         Nothing on the site matches that closely. Try other words, or
         <NuxtLink to="/#contact" class="text-link">ask me directly</NuxtLink>.
@@ -130,7 +135,9 @@ const query = ref('')
 const scope = ref<SearchScope>('work')
 const trimmed = computed(() => query.value.trim())
 
-const { hits, status, progress, duration, pending, indexFailed, loadIndex, loadModel } = useSiteSearch(query, scope)
+const otherScope = computed(() => scopes.find(option => option.id !== scope.value)!)
+
+const { hits, foundElsewhere, status, progress, duration, pending, indexFailed, loadIndex, loadModel } = useSiteSearch(query, scope)
 
 // Nothing is downloaded until someone searches, and the model waits for a click when data saving is on.
 watch(trimmed, (text) => {
@@ -149,7 +156,9 @@ onMounted(() => {
 
   watch([trimmed, scope], ([q, area]) => {
     const hash = q && `#${area === 'beyond' ? 'in=beyond&' : ''}q=${encodeURIComponent(q)}`
-    history.replaceState(history.state, '', `${route.path}${hash}`)
+    const url = `${route.path}${hash}`
+    // The router restores `current` when it leaves the page, so without it Back would lose the query.
+    history.replaceState({ ...history.state, current: url }, '', url)
   })
 })
 </script>

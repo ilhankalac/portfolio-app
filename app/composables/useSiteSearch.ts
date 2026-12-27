@@ -75,14 +75,24 @@ export function useSiteSearch(query: Ref<string>, scope: Ref<SearchScope>) {
     timer = setTimeout(embedQuery, 150)
   })
 
-  const hits = computed<SearchHit[]>((previous) => {
+  const searchIn = (area: SearchScope, previous: SearchHit[] = []) => {
     const text = query.value.trim()
     if (!index.value || !text) return []
     const { passages, vectors } = index.value
-    if (status.value !== 'ready') return searchPassages({ query: text, scope: scope.value, passages })
+    if (status.value !== 'ready') return searchPassages({ query: text, scope: area, passages })
     // Keep the last results on screen for the moment the new query is being embedded.
-    if (!queryVector.value) return previous ?? []
-    return searchPassages({ query: queryVector.value.query, scope: scope.value, passages, vectors, queryVector: queryVector.value.vector })
+    if (!queryVector.value) return previous
+    return searchPassages({ query: queryVector.value.query, scope: area, passages, vectors, queryVector: queryVector.value.vector })
+  }
+
+  const hits = computed<SearchHit[]>(previous => searchIn(scope.value, previous))
+
+  /** Whether the other scope has results that also share the query's words: by meaning alone, some film resembles almost anything. */
+  const foundElsewhere = computed(() => {
+    if (!index.value || hits.value.length) return false
+    const other = scope.value === 'work' ? 'beyond' : 'work'
+    return searchPassages({ query: query.value, scope: other, passages: index.value.passages, limit: 1 }).length > 0
+      && searchIn(other).length > 0
   })
 
   const pending = computed(() =>
@@ -94,5 +104,5 @@ export function useSiteSearch(query: Ref<string>, scope: Ref<SearchScope>) {
     worker?.terminate()
   })
 
-  return { hits, status, progress, duration, pending, indexFailed, loadIndex, loadModel }
+  return { hits, foundElsewhere, status, progress, duration, pending, indexFailed, loadIndex, loadModel }
 }
