@@ -40,7 +40,7 @@
         <span class="count">{{ group.books.length }} {{ group.books.length === 1 ? 'book' : 'books' }}</span>
       </h2>
       <ul class="list">
-        <li v-for="book in group.books" :key="book.title" class="row">
+        <li v-for="book in group.books" :id="bookAnchor(book)" :key="bookAnchor(book)" class="row">
           <span class="date">{{ book.finished ? formatDay(book.finished) : '—' }}</span>
           <span class="info">
             <span class="title">{{ book.title }}</span>
@@ -55,7 +55,7 @@
 </template>
 
 <script lang="ts" setup>
-import { books, type ReadBook } from '~/data/books'
+import { bookAnchor, books, type ReadBook } from '~/data/books'
 
 definePageMeta({ layout: 'blog' })
 
@@ -225,6 +225,7 @@ const formatDay = (date: string) => `${Number(date.slice(8, 10))} ${months[Numbe
   align-items: baseline;
   gap: 1rem;
   padding: 0.55rem 0;
+  scroll-margin-top: 6rem;
 }
 
 .date,

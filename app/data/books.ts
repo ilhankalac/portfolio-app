@@ -3,6 +3,8 @@
  * Books read in several volumes have one entry per volume, as in my notebook.
  */
 
+import { slugify } from '../../shared/utils/search'
+
 export interface ReadBook {
   title: string
   /** Original title, for books best known by it here. */
@@ -14,6 +16,9 @@ export interface ReadBook {
   pages?: number
   note?: string
 }
+
+/** Id of a book on /books; the date tells rereadings apart. */
+export const bookAnchor = (book: ReadBook) => slugify(`${book.title} ${book.finished ?? ''}`)
 
 /** In reading order: add new books at the bottom. */
 export const books: ReadBook[] = [

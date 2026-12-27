@@ -5,8 +5,11 @@
 export type SearchModelStatus = 'idle' | 'loading' | 'ready' | 'failed'
 
 export function useSiteSearch(query: Ref<string>, scope: Ref<SearchScope>) {
-  const index = shallowRef<{ passages: SearchPassage[], vectors: Int8Array }>()
-  const indexFailed = ref(false)
+  // One index per scope; the other one is only downloaded when this one has no answer.
+  const indexes = shallowRef<Partial<Record<SearchScope, { passages: SearchPassage[], vectors: Int8Array }>>>({})
+  const failed = ref<Partial<Record<SearchScope, boolean>>>({})
+  const indexFailed = computed(() => !!failed.value[scope.value])
+  const other = computed<SearchScope>(() => (scope.value === 'work' ? 'beyond' : 'work'))
   const status = ref<SearchModelStatus>('idle')
   const progress = ref(0)
   /** Time the last query took on this device, model included. */
@@ -17,19 +20,19 @@ export function useSiteSearch(query: Ref<string>, scope: Ref<SearchScope>) {
   let requestId = 0
   let sentAt = 0
   let sentQuery = ''
-  let loadingIndex = false
+  const loadingIndexes = new Set<SearchScope>()
 
-  const loadIndex = async () => {
-    if (index.value || loadingIndex) return
-    loadingIndex = true
-    indexFailed.value = false
+  const loadIndex = async (area = scope.value) => {
+    if (indexes.value[area] || loadingIndexes.has(area)) return
+    loadingIndexes.add(area)
+    failed.value = { ...failed.value, [area]: false }
     try {
-      const data = await $fetch<SearchIndex>('/search-index.json')
-      index.value = { passages: data.passages, vectors: decodeVectors(data.vectors) }
+      const data = await $fetch<SearchIndex>(`/search-index-${area}.json`)
+      indexes.value = { ...indexes.value, [area]: { passages: data.passages, vectors: decodeVectors(data.vectors) } }
     } catch {
-      indexFailed.value = true
+      failed.value = { ...failed.value, [area]: true }
     } finally {
-      loadingIndex = false
+      loadingIndexes.delete(area)
     }
   }
 
@@ -77,8 +80,9 @@ export function useSiteSearch(query: Ref<string>, scope: Ref<SearchScope>) {
 
   const searchIn = (area: SearchScope, previous: SearchHit[] = []) => {
     const text = query.value.trim()
-    if (!index.value || !text) return []
-    const { passages, vectors } = index.value
+    const index = indexes.value[area]
+    if (!index || !text) return []
+    const { passages, vectors } = index
     if (status.value !== 'ready') return searchPassages({ query: text, scope: area, passages })
     // Keep the last results on screen for the moment the new query is being embedded.
     if (!queryVector.value) return previous
@@ -87,24 +91,32 @@ export function useSiteSearch(query: Ref<string>, scope: Ref<SearchScope>) {
 
   const hits = computed<SearchHit[]>(previous => searchIn(scope.value, previous))
 
+  /** The results on screen are not yet those of the typed query. */
+  const searching = computed(() =>
+    !indexes.value[scope.value] || (status.value === 'ready' && queryVector.value?.query !== query.value.trim()))
+
+  const empty = computed(() => !!query.value.trim() && !indexFailed.value && !searching.value && !hits.value.length)
+  watch(empty, isEmpty => isEmpty && loadIndex(other.value))
+
+  const pending = computed(() =>
+    !!query.value.trim() && !indexFailed.value
+    && (searching.value || (empty.value && !indexes.value[other.value] && !failed.value[other.value])))
+
   const explanation = computed(() => {
-    if (!index.value) return
     // Explains the results on screen, not the query still being embedded.
     const answered = status.value === 'ready' ? queryVector.value?.query : query.value.trim()
-    return answered && explainSearch(answered, scope.value, index.value.passages, hits.value)
+    if (!answered || !indexes.value[scope.value]) return
+    const { work, beyond } = indexes.value
+    return explainSearch(answered, scope.value, { work: work?.passages, beyond: beyond?.passages }, hits.value)
   })
 
   /** Whether the other scope has results that also share the query's words: by meaning alone, some film resembles almost anything. */
   const foundElsewhere = computed(() => {
-    if (!index.value || hits.value.length) return false
-    const other = scope.value === 'work' ? 'beyond' : 'work'
-    return searchPassages({ query: query.value, scope: other, passages: index.value.passages, limit: 1 }).length > 0
-      && searchIn(other).length > 0
+    const index = indexes.value[other.value]
+    return !!index && empty.value
+      && searchPassages({ query: query.value, scope: other.value, passages: index.passages, limit: 1 }).length > 0
+      && searchIn(other.value).length > 0
   })
-
-  const pending = computed(() =>
-    !!query.value.trim() && !indexFailed.value
-    && (!index.value || (status.value === 'ready' && queryVector.value?.query !== query.value.trim())))
 
   onUnmounted(() => {
     clearTimeout(timer)

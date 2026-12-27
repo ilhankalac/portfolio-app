@@ -10,7 +10,7 @@
     </div>
 
     <ul class="list">
-      <li v-for="(country, i) in countries" :key="country.code">
+      <li v-for="(country, i) in countries" :id="slugify(country.name)" :key="country.code">
         <component
           :is="country.photos ? 'button' : 'div'"
           :type="country.photos ? 'button' : undefined"
@@ -157,6 +157,10 @@ onMounted(() => {
   padding: 0;
   list-style: none;
   max-width: 44rem;
+}
+
+.list li {
+  scroll-margin-top: 6rem;
 }
 
 .row {

@@ -43,7 +43,31 @@ const STOP_WORDS = new Set(
 /** Lowercase words with a light plural trim, so "payments" also finds "payment". */
 export function searchWords(text: string): string[] {
   const words = text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}+#]*/gu) ?? []
-  return words.filter(word => !STOP_WORDS.has(word)).map(word => (word.length > 4 ? word.replace(/s$/, '') : word))
+  return words.filter(word => !STOP_WORDS.has(word))
+    .map(word => (word.length > 4 ? word.replace(/s$/, '') : word))
+    .map(word => (word === 'movie' ? 'film' : word))
+}
+
+/** Plurals only: "Road Trip" and "F1 the Movie" are titles, "trips" and "movies" ask for a list. */
+const KINDS_ASKED_FOR: [RegExp, string][] = [
+  [/\b(films|movies)\b/i, 'Film'],
+  [/\bbooks\b/i, 'Book'],
+  [/\bsongs\b/i, 'Song'],
+  [/\bquotes\b/i, 'Quote'],
+  [/\b(trips|travels|countries)\b/i, 'Travel'],
+]
+
+/** "movies from 2024" asks for films, and for that year; ranking by meaning alone understands neither. */
+function askedFor(query: string, scope: SearchScope, passages: SearchPassage[]): (passage: SearchPassage) => boolean {
+  if (scope === 'work') return () => true
+  const kinds = KINDS_ASKED_FOR.filter(([pattern]) => pattern.test(query)).map(([, kind]) => kind)
+  const ofKind = (passage: SearchPassage) => !kinds.length || kinds.includes(passage.kind)
+  const year = query.match(/\b(?:19|20)\d{2}\b/)?.[0]
+  // A film's synopsis can mention any year; the one it was made in is in its context.
+  const yearText = (passage: SearchPassage) => (passage.kind === 'Film' ? `${passage.title} ${passage.context}` : passageText(passage))
+  const ofYear = (passage: SearchPassage) => !year || yearText(passage).includes(year)
+  // A year nothing has would hide every result.
+  return passages.some(passage => ofKind(passage) && ofYear(passage)) ? passage => ofKind(passage) && ofYear(passage) : ofKind
 }
 
 /** Entries people look up by title, author or director, so the model reads those too. */
@@ -98,6 +122,7 @@ const MAX_PER_TITLE = 3
 export interface SearchOptions {
   query: string
   scope: SearchScope
+  /** All passages of that scope. */
   passages: SearchPassage[]
   /** Leave both out for a keyword-only search. */
   vectors?: Int8Array
@@ -117,7 +142,8 @@ export function searchPassages({ query, scope, passages, vectors, queryVector, l
     return { passage, score: similarity / 127 + KEYWORD_WEIGHT * keywords[row]! }
   })
 
-  const ranked = hits.filter(hit => hit.passage.scope === scope).sort((a, b) => b.score - a.score)
+  const wanted = askedFor(query, scope, passages)
+  const ranked = hits.filter(hit => wanted(hit.passage)).sort((a, b) => b.score - a.score)
   const cutoff = Math.max(semantic ? MIN_SCORE[scope] : MIN_KEYWORD_SCORE, Math.min(GOOD_SCORE, (ranked[0]?.score ?? 0) * MIN_SHARE_OF_BEST))
 
   const perTitle = new Map<string, number>()
@@ -170,7 +196,7 @@ function explainPerson(query: string, passages: SearchPassage[]): string | undef
 /** "This comes up in my work at …": the jobs and side projects whose text has every word of the query. */
 function explainWork(query: string, passages: SearchPassage[]): string | undefined {
   const scores = keywordScores(query, passages)
-  const exact = passages.filter((passage, i) => passage.scope === 'work' && scores[i]! > 0.999)
+  const exact = passages.filter((passage, i) => scores[i]! > 0.999)
   if (!exact.length) return 'Nothing here uses exactly these words. These are the closest in meaning.'
   // The CV and the Now page name the company inside their title or context.
   const mentions = exact.filter(({ kind }) => ['Experience', 'CV', 'Now'].includes(kind))
@@ -186,9 +212,9 @@ function explainWork(query: string, passages: SearchPassage[]): string | undefin
 }
 
 /** One sentence about the results, put together from the site's own data, so it cannot claim anything else. */
-export function explainSearch(query: string, scope: SearchScope, passages: SearchPassage[], hits: SearchHit[]): string | undefined {
-  if (scope === 'work' && hits.length) return explainWork(query, passages)
-  return explainPerson(query, passages)
+export function explainSearch(query: string, scope: SearchScope, passages: Partial<Record<SearchScope, SearchPassage[]>>, hits: SearchHit[]): string | undefined {
+  if (scope === 'work' && hits.length) return explainWork(query, passages.work ?? [])
+  return explainPerson(query, passages.beyond ?? [])
 }
 
 export const slugify = (value = '') =>

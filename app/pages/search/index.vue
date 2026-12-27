@@ -5,7 +5,7 @@
       <h1 class="list-title">Ask about my work</h1>
       <p class="list-subtitle">
         Type a question or paste a line from a job ad. A small AI model runs in your browser and finds
-        the parts of this site that answer it.
+        the parts of this site that answer it. It understands English only.
         <NuxtLink to="/search/how-it-works" class="text-link">How it works</NuxtLink>
       </p>
     </div>
@@ -19,7 +19,7 @@
         placeholder="Has he worked on payments?"
         autocomplete="off"
         maxlength="600"
-        @focus="loadIndex"
+        @focus="loadIndex()"
       >
     </form>
 
@@ -62,7 +62,7 @@
 
     <p v-else-if="indexFailed" class="message">
       The search data did not load.
-      <button type="button" class="text-link" @click="loadIndex">Try again</button>
+      <button type="button" class="text-link" @click="loadIndex()">Try again</button>
     </p>
 
     <template v-else>
@@ -83,12 +83,13 @@
           </component>
         </li>
       </ol>
-      <p v-else-if="!pending && foundElsewhere" class="message">
+      <p v-else-if="pending" class="message" role="status">Searching…</p>
+      <p v-else-if="foundElsewhere" class="message">
         Nothing here matches that closely, but there are matches in
         <button type="button" class="text-link" @click="scope = otherScope.id">{{ otherScope.label }}</button>.
         You can also <NuxtLink to="/#contact" class="text-link">ask me directly</NuxtLink>.
       </p>
-      <p v-else-if="!pending" class="message">
+      <p v-else class="message">
         Nothing on the site matches that closely. Try other words, or
         <NuxtLink to="/#contact" class="text-link">ask me directly</NuxtLink>.
       </p>
@@ -141,7 +142,7 @@ const otherScope = computed(() => scopes.find(option => option.id !== scope.valu
 const { hits, explanation, foundElsewhere, status, progress, duration, pending, indexFailed, loadIndex, loadModel } = useSiteSearch(query, scope)
 
 // Nothing is downloaded until someone searches, and the model waits for a click when data saving is on.
-watch(trimmed, (text) => {
+watch([trimmed, scope], ([text]) => {
   if (!text) return
   loadIndex()
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData

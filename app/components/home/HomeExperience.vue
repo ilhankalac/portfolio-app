@@ -4,7 +4,7 @@
       <h2 class="site-heading">Experience</h2>
 
       <ol class="timeline">
-        <li v-for="job in jobs" :id="`experience-${slugify(job.title)}`" :key="job.title" class="row">
+        <li v-for="job in jobs" :id="jobAnchor(job)" :key="job.title" class="row">
           <div class="side">
             <span class="date">{{ job.date }}</span>
             <a
@@ -55,7 +55,7 @@
 
               <Transition name="reveal">
                 <ul v-if="openProjects.has(job.title)" class="projects">
-                  <li v-for="(project, i) in job.projects" :key="project.name" class="project">
+                  <li v-for="(project, i) in job.projects" :id="projectAnchor(job, project)" :key="project.name" class="project">
                     <div class="project-head">
                       <div>
                         <h4>{{ project.name }}</h4>
@@ -134,6 +134,23 @@ const toggleProjects = (title?: string) => {
   next.has(title) ? next.delete(title) : next.add(title)
   openProjects.value = next
 }
+
+const jobAnchor = (job: IExperience) => `experience-${slugify(job.title)}`
+const projectAnchor = (job: IExperience, project: any) => `${jobAnchor(job)}-${slugify(project.name)}`
+
+// A search result can point into a closed project or a collapsed description, so open it first.
+onMounted(async () => {
+  const anchor = useRoute().hash.slice(1)
+  for (const job of jobs.value) {
+    const i = (job.projects ?? []).findIndex((project: any) => projectAnchor(job, project) === anchor)
+    if (i < 0 && jobAnchor(job) !== anchor) continue
+    toggle(i < 0 ? job.title : `${job.title}:${i}`)
+    if (i < 0) return
+    toggleProjects(job.title)
+    await nextTick()
+    document.getElementById(anchor)?.scrollIntoView()
+  }
+})
 
 const projectDates = (project: any) =>
   [project.startDate, project.endDate].filter(Boolean).join(' – ')
@@ -331,6 +348,7 @@ const toggle = (title?: string) => {
 }
 
 .project {
+  scroll-margin-top: 6rem;
   padding: 1.1rem 1.25rem;
   border: 1px solid var(--site-border);
   border-radius: 1rem;

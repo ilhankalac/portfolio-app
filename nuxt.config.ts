@@ -12,7 +12,7 @@ export default defineNuxtConfig({
     serverAssets: [{ baseName: 'cv', dir: '../cv' }],
     prerender: {
       crawlLinks: true,
-      routes: ['/favorite-quotes', '/list-of-seen-films', '/travel', '/books', '/rss.xml', '/search', '/search/how-it-works', '/search-index.json'],
+      routes: ['/favorite-quotes', '/list-of-seen-films', '/travel', '/books', '/rss.xml', '/search', '/search/how-it-works', '/search-index-work.json', '/search-index-beyond.json'],
     },
   },
 

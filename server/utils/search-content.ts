@@ -1,7 +1,7 @@
 import type { H3Event } from 'h3'
 import { ref, get } from 'firebase/database'
 import type { IColleagueInfo, IExperience, IFilm, IFreeProject, IQuote } from '~/types/models'
-import { books } from '~/data/books'
+import { bookAnchor, books } from '~/data/books'
 import { genres, topSongs } from '~/data/music'
 import { goals, learning, reading, thinkingAbout, workingOn } from '~/data/now'
 import { countries } from '~/data/travel'
@@ -37,7 +37,7 @@ function experiencePassages(experiences: IExperience[]): SearchPassage[] {
       ...toBlocks(job.description).map(text => ({ ...base, context: job.position, text })),
       ...(job.projects ?? []).flatMap((project: any) =>
         [...toBlocks(project.description), ...techLine(project.technologies)]
-          .map(text => ({ ...base, context: project.name as string, text })),
+          .map(text => ({ ...base, context: project.name as string, text, url: `${base.url}-${slugify(project.name)}` })),
       ),
     ]
   })
@@ -118,13 +118,13 @@ function culturePassages(): SearchPassage[] {
       title: book.title,
       context: book.author,
       text: [book.original, book.finished && `Finished in ${book.finished.slice(0, 4)}`].filter(Boolean).join(' · '),
-      url: '/books',
+      url: `/books#${bookAnchor(book)}`,
     })),
     ...[...noted.values()].map(({ song, genre }) => ({
       scope: 'beyond' as const, kind: 'Song', title: song.title, context: song.artist, text: [genre, song.note].filter(Boolean).join(' · '), url: '/favorite-songs',
     })),
     ...countries.map(country => ({
-      scope: 'beyond' as const, kind: 'Travel', title: country.name, text: `Visited ${country.cities.join(', ')}, first in ${country.since}`, url: '/travel',
+      scope: 'beyond' as const, kind: 'Travel', title: country.name, context: country.continent, text: `Visited ${country.cities.join(', ')}, first in ${country.since}`, url: `/travel#${slugify(country.name)}`,
     })),
   ]
 }
@@ -142,7 +142,7 @@ function filmPassages(films: IFilm[]): SearchPassage[] {
     title: film.title,
     context: [film.directors?.join(', '), film.year].filter(Boolean).join(' · '),
     text: film.short_synopsis ?? '',
-    url: '/list-of-seen-films',
+    url: `/list-of-seen-films?q=${encodeURIComponent(film.title)}`,
   }))
 }
 

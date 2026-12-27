@@ -14,7 +14,7 @@
       <p>
         When the site is built, its content is split into {{ evaluation ? evaluation.passages.toLocaleString('en-US') : 'short' }}
         passages. A model called all-MiniLM-L6-v2 turns each one into 384 numbers that describe its meaning,
-        and they are saved in one static file.
+        and they are saved in two static files, one for work and one for the rest.
       </p>
       <p>
         When you search, the same model runs in your browser with Transformers.js and turns your question into numbers too.

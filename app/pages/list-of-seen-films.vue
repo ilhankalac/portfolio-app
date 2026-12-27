@@ -245,7 +245,10 @@ const getFilmsBySearchTerm = () => {
     getValWithSearchTerm('listOfSeenfilms', searchTerm.value).then((val: any) => {
       if (val) {
         films.value = Object.values(val) as IFilm[]
-        films.value.sort((a: IFilm, b: IFilm) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+        // An exact title comes first, then the most recently seen.
+        const isTitle = (film: IFilm) => Number(film.title?.toLowerCase() === searchTerm.value.toLowerCase())
+        films.value.sort((a: IFilm, b: IFilm) =>
+          isTitle(b) - isTitle(a) || new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
         isDataLoaded.value = true
       }
     })
@@ -276,7 +279,9 @@ const openStatsDialog = () => {
 }
 
 onMounted(() => {
-  getFilms()
+  // The site search links to one film with ?q=.
+  searchTerm.value = String(route.query.q ?? '')
+  getFilmsBySearchTerm()
   getFilmsStats()
   window.scrollTo(0, 0)
 

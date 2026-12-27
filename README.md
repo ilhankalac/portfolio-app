@@ -56,7 +56,7 @@ NUXT_PUBLIC_FIREBASE_DATABASE_URL=...
 ## Search
 
 `/search` ranks the site's content by meaning, entirely in the browser. During `nuxt generate`,
-`server/utils/search-index.ts` embeds the content with all-MiniLM-L6-v2 into `/search-index.json`;
+`server/utils/search-index.ts` embeds the content with all-MiniLM-L6-v2 into `/search-index-work.json` and `/search-index-beyond.json`;
 the browser runs the same model with Transformers.js to embed the visitor's query.
 
 - The first build downloads the model (23 MB) from Hugging Face and caches it in `node_modules`.
