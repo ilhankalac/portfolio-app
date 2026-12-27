@@ -3,7 +3,8 @@
  * Books read in several volumes have one entry per volume, as in my notebook.
  */
 
-import { slugify } from '../../shared/utils/search'
+// Not a relative path: Rollup would sometimes keep it as is, and the build then cannot find the file.
+import { slugify } from '#shared/utils/search'
 
 export interface ReadBook {
   title: string
