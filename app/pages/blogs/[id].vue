@@ -673,6 +673,25 @@ const copyLink = async () => {
   font-style: normal;
 }
 
+.blog-content :deep(table) {
+  display: block;
+  overflow-x: auto;
+  margin: 1.5em 0;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.blog-content :deep(:is(th, td)) {
+  padding: 0.6rem 1rem 0.6rem 0;
+  border-bottom: 1px solid rgb(var(--site-ink-rgb) / 0.1);
+  text-align: left;
+  vertical-align: top;
+}
+
+.blog-content :deep(td:last-child) {
+  min-width: 12rem;
+}
+
 .blog-content :deep(hr) {
   border: none;
   border-top: 1px solid rgb(var(--site-ink-rgb) / 0.08);
