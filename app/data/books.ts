@@ -190,6 +190,7 @@ export const books: ReadBook[] = [
   { title: 'Les Misérables, Vol. I', author: 'Victor Hugo', finished: '2026-07-20', pages: 735 },
   { title: 'Les Misérables, Vol. II', author: 'Victor Hugo', finished: '2026-09-29', pages: 770 },
   { title: 'The Sorrows of Young Werther', author: 'Johann Wolfgang von Goethe', finished: '2026-10-22', pages: 110 },
+  { title: 'The Red and the Black', author: 'Stendhal', finished: '2026-12-29' },
 ]
 
 /** Where an author belongs; the search shows it, so "Russian classics" or "stoicism" finds the books. */
@@ -214,6 +215,7 @@ export const authorNotes: Record<string, string> = {
   'Victor Hugo': 'French literature, 19th century classic',
   'Alexandre Dumas': 'French literature, historical adventure',
   'Honoré de Balzac': 'French literature, realism',
+  'Stendhal': 'French literature, 19th century classic, realism',
   'André Gide': 'French literature, Nobel Prize',
   'René Descartes': 'French philosophy, rationalism',
   'Emil Cioran': 'Romanian-French philosophy, pessimism',
