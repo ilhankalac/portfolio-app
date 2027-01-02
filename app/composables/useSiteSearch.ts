@@ -20,6 +20,8 @@ export function useSiteSearch(query: Ref<string>, scope: Ref<SearchScope>) {
   let requestId = 0
   let sentAt = 0
   let sentQuery = ''
+  // Every build gets its own address, so a cached index never outlives the build it came from.
+  const { buildId } = useRuntimeConfig().app
   const loadingIndexes = new Set<SearchScope>()
 
   const loadIndex = async (area = scope.value) => {
@@ -27,7 +29,7 @@ export function useSiteSearch(query: Ref<string>, scope: Ref<SearchScope>) {
     loadingIndexes.add(area)
     failed.value = { ...failed.value, [area]: false }
     try {
-      const data = await $fetch<SearchIndex>(`/search-index-${area}.json`)
+      const data = await $fetch<SearchIndex>(`/search-index-${area}.json`, { query: { v: buildId } })
       indexes.value = { ...indexes.value, [area]: { passages: data.passages, vectors: decodeVectors(data.vectors) } }
     } catch {
       failed.value = { ...failed.value, [area]: true }
