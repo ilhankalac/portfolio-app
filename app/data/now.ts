@@ -26,7 +26,7 @@ export interface Goal {
   progress: number
 }
 
-export const lastUpdated = 'December 2026'
+export const lastUpdated = 'January 2027'
 export const location = 'Podgorica, Montenegro'
 
 export const workingOn: WorkItem[] = [
@@ -46,14 +46,15 @@ export const workingOn: WorkItem[] = [
 export const learning: string[] = [
   'Core Web Vitals concepts and optimization techniques',
   'ASP.NET Core Web APIs — writing the code by hand and using AI as a tutor, one step at a time. Done: modular monolith, domain modeling, status workflows, error handling (ProblemDetails). Now: pagination and filtering. Next: PostgreSQL + EF Core.',
+  'Database indexes',
 ]
 
 export const reading: Book[] = [
-  { title: 'The Red and the Black', author: 'Stendhal' },
+  { title: 'East of Eden', author: 'John Steinbeck' },
 ]
 
 export const goals: Goal[] = [
-  { label: 'Read 3 books', progress: 33 },
+  { label: 'Read 2 books', progress: 0 },
   { label: 'Build a production-ready ASP.NET Core API', progress: 40 },
 ]
 

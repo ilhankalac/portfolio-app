@@ -86,7 +86,7 @@
     <section class="now-section">
       <h2 class="section-title">
         <UIcon name="i-mdi-target" class="section-icon" />
-        Goals this quarter (Oct–Dec 2026)
+        Goals this quarter (Jan–Mar 2027)
       </h2>
       <div class="goal-list">
         <div
